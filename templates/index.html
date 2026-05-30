@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fridge2Recipe – What's for dinner?</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(145deg, #f9f3e8 0%, #f0e6d3 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 {
+            font-size: 2.2rem;
+            color: #2d4a22;
+            text-align: center;
+            margin-bottom: 0.25rem;
+        }
+        .subhead {
+            text-align: center;
+            color: #5a6b4a;
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2d4a22;
+            margin-bottom: 0.5rem;
+        }
+        .tag-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .tag-grid label {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: #edf5e1;
+            padding: 0.4rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.15s;
+            border: 1px solid #c5d9b5;
+        }
+        .tag-grid input:checked + label,
+        .tag-grid label:has(input:checked) {
+            background: #b5d3a0;
+            border-color: #7fa86a;
+        }
+        .tag-grid input { display: none; }
+        select, input[type="number"] {
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            width: 100%;
+            max-width: 300px;
+            background: white;
+        }
+        .btn {
+            background: #2d4a22;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-block;
+        }
+        .btn:hover { background: #1f3617; }
+        .btn-secondary {
+            background: #8aa87d;
+        }
+        .btn-secondary:hover { background: #6d8a5f; }
+        .results-title {
+            margin: 1rem 0 1.5rem 0;
+            font-size: 1.4rem;
+            color: #2d4a22;
+            border-bottom: 2px solid #d4c9b4;
+            padding-bottom: 0.5rem;
+        }
+        .recipe-card {
+            background: white;
+            border-radius: 18px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-left: 6px solid #7fa86a;
+            transition: transform 0.1s;
+        }
+        .recipe-card h3 {
+            color: #1f3617;
+            margin-bottom: 0.3rem;
+        }
+        .recipe-card .blurb {
+            color: #444;
+            margin-bottom: 0.5rem;
+        }
+        .recipe-card .meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        .recipe-card .meta span { background: #f0ebe0; padding: 0.2rem 0.6rem; border-radius: 12px; }
+        .recipe-card .explanation {
+            background: #f7f3ea;
+            padding: 0.5rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: #3f3f3f;
+            margin-bottom: 0.5rem;
+        }
+        .feedback-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .feedback-btns button {
+            background: none;
+            border: 1px solid #ccc;
+            border-radius: 30px;
+            padding: 0.3rem 0.8rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.1s;
+        }
+        .feedback-btns button:hover { background: #e8e0d0; }
+        .feedback-btns .thumbs-up.active { background: #b5d3a0; border-color: #7fa86a; }
+        .feedback-btns .thumbs-down.active { background: #f4c7c7; border-color: #c77; }
+        .empty-state {
+            text-align: center;
+            color: #776;
+            padding: 2rem;
+        }
+        .flex-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🍳 Fridge2Recipe</h1>
+    <p class="subhead">Snap a pic? For now, just tell us what you've got.</p>
+
+    <div class="card">
+        <form method="POST">
+            <div class="form-group">
+                <label>What ingredients / tags describe your fridge?</label>
+                <div class="tag-grid">
+                    {% for tag in all_tags %}
+                    <input type="checkbox" name="tags" value="{{ tag }}" id="tag-{{ loop.index }}" {% if tag in selected_tags %}checked{% endif %}>
+                    <label for="tag-{{ loop.index }}">{{ tag }}</label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Dietary preference</label>
+                <select name="diet">
+                    <option value="none" {% if selected_diet == 'none' %}selected{% endif %}>No preference</option>
+                    <option value="vegetarian" {% if selected_diet == 'vegetarian' %}selected{% endif %}>Vegetarian</option>
+                    <option value="vegan" {% if selected_diet == 'vegan' %}selected{% endif %}>Vegan</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Max prep time (minutes)</label>
+                <input type="number" name="max_time" value="{{ max_time }}" min="5" max="120">
+            </div>
+
+            <div class="flex-row">
+                <button type="submit" class="btn">✨ Recommend</button>
+                <button type="submit" name="regenerate" value="1" class="btn btn-secondary">🔄 Regenerate</button>
+            </div>
+        </form>
+    </div>
+
+    {% if recipes %}
+    <h2 class="results-title">📋 Your recommendations</h2>
+    {% for recipe in recipes %}
+    <div class="recipe-card" data-recipe-id="{{ recipe.id }}">
+        <h3>{{ recipe.title }}</h3>
+        <div class="blurb">{{ recipe.blurb }}</div>
+        <div class="meta">
+            <span>⏱ {{ recipe.prep_time }} min</span>
+            <span>🥗 {{ recipe.diet|capitalize if recipe.diet != 'none' else 'Omnivore' }}</span>
+            <span>🧂 {{ recipe.ingredients|join(', ') }}</span>
+        </div>
+        <div class="explanation">
+            💡 You might like <strong>{{ recipe.title }}</strong> because it matches your selected ingredients/tags.
+        </div>
+        <div class="feedback-btns">
+            <button class="thumbs-up" onclick="sendFeedback({{ recipe.id }}, 'up')">👍</button>
+            <button class="thumbs-down" onclick="sendFeedback({{ recipe.id }}, 'down')">👎</button>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <p>👆 Pick some tags and hit 
